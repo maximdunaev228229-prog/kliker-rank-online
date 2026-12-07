@@ -3,6 +3,7 @@ const express = require("express");
 const { createClient } = require("@supabase/supabase-js");
 const http = require("http");
 const WebSocket = require("ws");
+const crypto = require("crypto");
 
 const app = express();
 const server = http.createServer(app);
@@ -16,13 +17,22 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.json());
+app.use(express.json({ limit: "20kb" }));
 app.use(express.static(__dirname));
+
+if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  throw new Error("Не заданы ключи Supabase в Render Environment");
+}
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY
 );
+
+const SEASON = 1;
+const MATCH_COUNT = 5;
+const MATCH_SECONDS = 30;
+const MAX_CLICKS_PER_SECOND = 15;
 
 const ranks = [
   ["Дерево",500],["Бронза",675],["Серебро",750],
@@ -34,22 +44,59 @@ const ranks = [
 ];
 
 function getRank(clicks) {
-  let result = ranks[0][0];
+  let result = "Дерево";
   for (const r of ranks) {
     if (clicks >= r[1]) result = r[0];
   }
   return result;
 }
 
+function validId(id) {
+  return typeof id === "string" && id.length > 0 && id.length <= 80;
+}
+
+function safeName(value) {
+  return String(value || "Игрок").trim().slice(0, 18) || "Игрок";
+}
+
+async function getPlayer(id, nickname) {
+  const found = await supabase
+    .from("players")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (found.error) throw found.error;
+  if (found.data) return found.data;
+
+  const created = await supabase
+    .from("players")
+    .insert({
+      id,
+      nickname: safeName(nickname),
+      clicks: 0,
+      rank: "Дерево",
+      season_clicks: 0,
+      season_rank: "Дерево",
+      calibration_completed: false,
+      season_number: SEASON
+    })
+    .select("*")
+    .single();
+
+  if (created.error) throw created.error;
+  return created.data;
+}
+
 app.get("/api/status", (req, res) => {
-  res.json({ online: true });
+  res.json({ online: true, version: "1.3", season: SEASON });
 });
 
 app.get("/api/players", async (req, res) => {
   const { data, error } = await supabase
     .from("players")
-    .select("id,nickname,clicks,rank")
-    .order("clicks", { ascending: false })
+    .select("id,nickname,clicks,rank,season_clicks,season_rank,calibration_completed,season_number")
+    .order("season_clicks", { ascending: false })
     .limit(100);
 
   if (error) return res.status(500).json({ error: error.message });
@@ -59,7 +106,7 @@ app.get("/api/players", async (req, res) => {
 app.get("/api/players/:id", async (req, res) => {
   const { data, error } = await supabase
     .from("players")
-    .select("id,nickname,clicks,rank")
+    .select("id,nickname,clicks,rank,season_clicks,season_rank,calibration_completed,season_number")
     .eq("id", req.params.id)
     .maybeSingle();
 
@@ -68,37 +115,266 @@ app.get("/api/players/:id", async (req, res) => {
 });
 
 app.post("/api/players", async (req, res) => {
-  const { id, nickname, clicks } = req.body;
+  try {
+    const { id, nickname } = req.body || {};
+    if (!validId(id)) return res.status(400).json({ error: "Неверный ID" });
 
-  if (!id || !/^[0-9a-f-]{36}$/i.test(id)) {
-    return res.status(400).json({ error: "Неверный ID игрока" });
+    const player = await getPlayer(id, nickname);
+    res.json(player);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
   }
-
-  const safeName = String(nickname || "Игрок").trim().slice(0, 18) || "Игрок";
-  const safeClicks = Math.max(0, Math.floor(Number(clicks) || 0));
-
-  const player = {
-    id,
-    nickname: safeName,
-    clicks: safeClicks,
-    rank: getRank(safeClicks)
-  };
-
-  const { data, error } = await supabase
-    .from("players")
-    .upsert(player, { onConflict: "id" })
-    .select()
-    .single();
-
-  if (error) return res.status(500).json({ error: error.message });
-  res.json(data);
 });
 
-wss.on("connection", (ws) => {
-  ws.send(JSON.stringify({ type: "connected" }));
+app.get("/api/calibration/:playerId", async (req, res) => {
+  try {
+    const id = req.params.playerId;
+    if (!validId(id)) return res.status(400).json({ error: "Неверный ID" });
+
+    const player = await getPlayer(id);
+
+    const { data, error } = await supabase
+      .from("calibration_matches")
+      .select("match_number,clicks,started_at,finished_at")
+      .eq("player_id", id)
+      .eq("season_number", SEASON)
+      .order("match_number");
+
+    if (error) throw error;
+
+    res.json({
+      completed: Boolean(player.calibration_completed),
+      matches: data || [],
+      season: SEASON
+    });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post("/api/calibration/start", async (req, res) => {
+  try {
+    const { id, nickname } = req.body || {};
+    if (!validId(id)) return res.status(400).json({ error: "Неверный ID" });
+
+    const player = await getPlayer(id, nickname);
+    if (player.calibration_completed) {
+      return res.status(409).json({ error: "Калибровка уже завершена" });
+    }
+
+    const { data: rows, error } = await supabase
+      .from("calibration_matches")
+      .select("*")
+      .eq("player_id", id)
+      .eq("season_number", SEASON)
+      .order("match_number");
+
+    if (error) throw error;
+
+    const matches = rows || [];
+    const active = matches.find(m => !m.finished_at);
+
+    if (active) {
+      return res.json({
+        token: active.session_token,
+        matchNumber: active.match_number,
+        startedAt: active.started_at,
+        duration: MATCH_SECONDS,
+        clicks: active.clicks
+      });
+    }
+
+    const done = matches.filter(m => m.finished_at).length;
+    if (done >= MATCH_COUNT) {
+      return res.status(409).json({ error: "Все матчи завершены" });
+    }
+
+    const token = crypto.randomUUID();
+
+    const { data: match, error: createError } = await supabase
+      .from("calibration_matches")
+      .insert({
+        player_id: id,
+        season_number: SEASON,
+        match_number: done + 1,
+        session_token: token,
+        clicks: 0,
+        started_at: new Date().toISOString()
+      })
+      .select("*")
+      .single();
+
+    if (createError) throw createError;
+
+    res.json({
+      token,
+      matchNumber: match.match_number,
+      startedAt: match.started_at,
+      duration: MATCH_SECONDS,
+      clicks: 0
+    });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post("/api/calibration/report", async (req, res) => {
+  try {
+    const { id, token, delta } = req.body || {};
+    const amount = Number(delta);
+
+    if (!validId(id) || typeof token !== "string" ||
+        !Number.isInteger(amount) || amount < 1 || amount > 30) {
+      return res.status(400).json({ error: "Некорректные данные" });
+    }
+
+    const { data: match, error } = await supabase
+      .from("calibration_matches")
+      .select("*")
+      .eq("player_id", id)
+      .eq("season_number", SEASON)
+      .eq("session_token", token)
+      .is("finished_at", null)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!match) return res.status(404).json({ error: "Матч не найден" });
+
+    const elapsed = Math.max(
+      0,
+      (Date.now() - new Date(match.started_at).getTime()) / 1000
+    );
+
+    const allowed = Math.floor(elapsed * MAX_CLICKS_PER_SECOND);
+    const next = Number(match.clicks || 0) + amount;
+
+    if (next > allowed) {
+      return res.status(429).json({
+        error: "Слишком быстрая активность",
+        clicks: Number(match.clicks || 0)
+      });
+    }
+
+    const { data: updated, error: updateError } = await supabase
+      .from("calibration_matches")
+      .update({ clicks: next })
+      .eq("id", match.id)
+      .eq("session_token", token)
+      .is("finished_at", null)
+      .select("clicks")
+      .single();
+
+    if (updateError) throw updateError;
+    res.json({ clicks: updated.clicks });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post("/api/calibration/finish", async (req, res) => {
+  try {
+    const { id, token } = req.body || {};
+    if (!validId(id) || typeof token !== "string") {
+      return res.status(400).json({ error: "Некорректные данные" });
+    }
+
+    const { data: match, error } = await supabase
+      .from("calibration_matches")
+      .select("*")
+      .eq("player_id", id)
+      .eq("season_number", SEASON)
+      .eq("session_token", token)
+      .is("finished_at", null)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!match) return res.status(404).json({ error: "Матч не найден" });
+
+    const elapsed = (Date.now() - new Date(match.started_at).getTime()) / 1000;
+    if (elapsed < MATCH_SECONDS) {
+      return res.status(400).json({
+        error: "Матч ещё не закончился",
+        secondsLeft: Math.ceil(MATCH_SECONDS - elapsed)
+      });
+    }
+
+    const { error: finishError } = await supabase
+      .from("calibration_matches")
+      .update({ finished_at: new Date().toISOString() })
+      .eq("id", match.id)
+      .eq("session_token", token)
+      .is("finished_at", null);
+
+    if (finishError) throw finishError;
+
+    const { data: matches, error: matchesError } = await supabase
+      .from("calibration_matches")
+      .select("match_number,clicks,finished_at")
+      .eq("player_id", id)
+      .eq("season_number", SEASON)
+      .order("match_number");
+
+    if (matchesError) throw matchesError;
+
+    const finished = (matches || []).filter(m => m.finished_at);
+
+    if (finished.length < MATCH_COUNT) {
+      return res.json({
+        matchFinished: true,
+        matchNumber: match.match_number,
+        matchClicks: Number(match.clicks || 0),
+        completedMatches: finished.length,
+        totalMatches: MATCH_COUNT
+      });
+    }
+
+    const total = finished.reduce(
+      (sum, m) => sum + Number(m.clicks || 0), 0
+    );
+
+    const player = await getPlayer(id);
+    if (player.calibration_completed) {
+      return res.status(409).json({ error: "Клики уже начислены" });
+    }
+
+    const totalClicks = Number(player.clicks || 0) + total;
+
+    const { data: saved, error: saveError } = await supabase
+      .from("players")
+      .update({
+        clicks: totalClicks,
+        rank: getRank(totalClicks),
+        season_clicks: total,
+        season_rank: getRank(total),
+        calibration_completed: true,
+        season_number: SEASON
+      })
+      .eq("id", id)
+      .eq("calibration_completed", false)
+      .select("id,nickname,clicks,rank,season_clicks,season_rank,calibration_completed,season_number")
+      .maybeSingle();
+
+    if (saveError) throw saveError;
+    if (!saved) {
+      return res.status(409).json({ error: "Калибровка уже начислена" });
+    }
+
+    res.json({
+      matchFinished: true,
+      calibrationCompleted: true,
+      calibrationClicks: total,
+      player: saved
+    });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+wss.on("connection", ws => {
+  ws.send(JSON.stringify({ type: "connected", version: "1.3" }));
 });
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, "0.0.0.0", () => {
-  console.log("Server started on port " + PORT);
+  console.log("КЛИКЕР РАНК 1.3 server started on port " + PORT);
 });
