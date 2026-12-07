@@ -1,140 +1,63 @@
-
 const express = require("express");
 const { createClient } = require("@supabase/supabase-js");
 const http = require("http");
 const WebSocket = require("ws");
+const path = require("path");
 
 const app = express();
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
 
 app.use(express.json());
+app.use(express.static(__dirname));
 
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-const online = new Map();
+const supabase = supabaseUrl && supabaseKey
+  ? createClient(supabaseUrl, supabaseKey)
+  : null;
 
-async function getLeaderboard() {
+app.get("/api/status", (req, res) => {
+  res.json({ online: true });
+});
+
+app.get("/api/players", async (req, res) => {
+  if (!supabase) {
+    return res.status(500).json({ error: "Supabase не настроен" });
+  }
+
   const { data, error } = await supabase
     .from("players")
     .select("id,nickname,clicks,rank")
     .order("clicks", { ascending: false })
-    .limit(20);
+    .limit(100);
 
-  if (error) {
-    console.error(error);
-    return [];
-  }
-  return data || [];
-}
+  if (error) return res.status(500).json({ error: error.message });
 
-async function broadcast() {
-  const message = JSON.stringify({
-    type: "leaderboard",
-    leaderboard: await getLeaderboard(),
-    online: online.size
-  });
-
-  wss.clients.forEach(client => {
-    if (client.readyState === WebSocket.OPEN) {
-      client.send(message);
-    }
-  });
-}
-
-wss.on("connection", socket => {
-  let playerId = null;
-
-  socket.on("message", async raw => {
-    try {
-      const data = JSON.parse(raw.toString());
-
-      if (data.type === "login") {
-        playerId = String(data.id || "").slice(0, 64);
-        const nickname = String(data.name || "Игрок").slice(0, 20);
-
-        if (!playerId) return;
-
-        const { error } = await supabase
-          .from("players")
-          .upsert({
-            id: playerId,
-            nickname
-          }, { onConflict: "id", ignoreDuplicates: true });
-
-        if (error) throw error;
-
-        const { data: player, error: readError } = await supabase
-          .from("players")
-          .select("*")
-          .eq("id", playerId)
-          .single();
-
-        if (readError) throw readError;
-
-        online.set(playerId, socket);
-
-        socket.send(JSON.stringify({
-          type: "myData",
-          player
-        }));
-
-        await broadcast();
-      }
-
-      if (data.type === "click" && playerId) {
-        const { data: player, error } = await supabase
-          .from("players")
-          .select("clicks")
-          .eq("id", playerId)
-          .single();
-
-        if (error) throw error;
-
-        const newClicks = player.clicks + 1;
-
-        const { error: updateError } = await supabase
-          .from("players")
-          .update({
-            clicks: newClicks,
-            updated_at: new Date().toISOString()
-          })
-          .eq("id", playerId);
-
-        if (updateError) throw updateError;
-
-        socket.send(JSON.stringify({
-          type: "myClicks",
-          clicks: newClicks
-        }));
-
-        await broadcast();
-      }
-    } catch (error) {
-      console.error("Server error:", error.message);
-    }
-  });
-
-  socket.on("close", async () => {
-    if (playerId && online.get(playerId) === socket) {
-      online.delete(playerId);
-    }
-    await broadcast();
-  });
+  res.json(data);
 });
 
-app.get("/api/status", async (req, res) => {
-  res.json({
-    online: online.size,
-    leaderboard: await getLeaderboard()
+wss.on("connection", (ws) => {
+  ws.send(JSON.stringify({ type: "connected" }));
+
+  ws.on("message", (message) => {
+    let data;
+
+    try {
+      data = JSON.parse(message.toString());
+    } catch {
+      return;
+    }
+
+    if (data.type === "ping") {
+      ws.send(JSON.stringify({ type: "pong" }));
+    }
   });
 });
 
 const PORT = process.env.PORT || 3000;
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log("KLIKER RANK ONLINE SERVER STARTED");
+  console.log("Server started on port " + PORT);
 });
