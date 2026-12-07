@@ -20,10 +20,8 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: "20kb" }));
 app.use(express.static(__dirname));
 
-if (
-  !process.env.SUPABASE_URL ||
-  !process.env.SUPABASE_SERVICE_ROLE_KEY
-) {
+if (!process.env.SUPABASE_URL ||
+    !process.env.SUPABASE_SERVICE_ROLE_KEY) {
   throw new Error("Не заданы ключи Supabase в Render Environment");
 }
 
@@ -89,6 +87,7 @@ async function getPlayer(id, nickname) {
       id,
       nickname: safeName(nickname),
       clicks: 0,
+      tokens: 0,
       rank: "Дерево",
       season_clicks: 0,
       season_rank: "Дерево",
@@ -102,12 +101,11 @@ async function getPlayer(id, nickname) {
   return created.data;
 }
 
-// АНТИЧИТ: ПРОВЕРКА ПОВТОРНЫХ ПРЕВЫШЕНИЙ
+// АНТИЧИТ
 const violationWindows = new Map();
 
 async function registerRateViolation(id) {
   const now = Date.now();
-
   let entry = violationWindows.get(id);
 
   if (!entry || now - entry.startedAt > 10000) {
@@ -120,20 +118,16 @@ async function registerRateViolation(id) {
 
   entry.count++;
 
-  // Три превышения за 10 секунд подтверждают нарушение.
   if (entry.count < 3) {
     violationWindows.set(id, entry);
-
     return {
       confirmed: false,
       attempts: entry.count
     };
   }
 
-  // Не начисляем повторное нарушение чаще одного раза в 10 минут.
   if (now - entry.lastPenaltyAt < 600000) {
     violationWindows.set(id, entry);
-
     return {
       confirmed: false,
       cooldown: true
@@ -145,12 +139,9 @@ async function registerRateViolation(id) {
   entry.lastPenaltyAt = now;
   violationWindows.set(id, entry);
 
-  // Записываем нарушение в Supabase.
   const { data, error } = await supabase.rpc(
     "record_anticheat_violation",
-    {
-      p_player_id: id
-    }
+    { p_player_id: id }
   );
 
   if (error) throw error;
@@ -174,7 +165,7 @@ app.get("/api/players", async (req, res) => {
   const { data, error } = await supabase
     .from("players")
     .select(
-      "id,nickname,clicks,rank,season_clicks,season_rank,calibration_completed,season_number"
+      "id,nickname,clicks,tokens,rank,season_clicks,season_rank,calibration_completed,season_number"
     )
     .order("season_clicks", { ascending: false })
     .limit(100);
@@ -188,10 +179,14 @@ app.get("/api/players", async (req, res) => {
 
 // ПРОФИЛЬ ИГРОКА
 app.get("/api/players/:id", async (req, res) => {
+  if (!validId(req.params.id)) {
+    return res.status(400).json({ error: "Неверный ID" });
+  }
+
   const { data, error } = await supabase
     .from("players")
     .select(
-      "id,nickname,clicks,rank,season_clicks,season_rank,calibration_completed,season_number"
+      "id,nickname,clicks,tokens,rank,season_clicks,season_rank,calibration_completed,season_number"
     )
     .eq("id", req.params.id)
     .maybeSingle();
@@ -219,7 +214,7 @@ app.post("/api/players", async (req, res) => {
   }
 });
 
-// ОБЫЧНЫЕ КЛИКИ ПОСЛЕ КАЛИБРОВКИ
+// ОБЫЧНЫЕ КЛИКИ
 const clickBuckets = new Map();
 
 app.post("/api/click", async (req, res) => {
@@ -255,8 +250,8 @@ app.post("/api/click", async (req, res) => {
     bucket.tokens = Math.min(
       30,
       bucket.tokens +
-        (now - bucket.time) *
-        (MAX_CLICKS_PER_SECOND / 1000)
+      (now - bucket.time) *
+      (MAX_CLICKS_PER_SECOND / 1000)
     );
 
     bucket.time = now;
@@ -298,7 +293,9 @@ app.post("/api/click", async (req, res) => {
         season_rank: getRank(season)
       })
       .eq("id", id)
-      .select("id,nickname,clicks,rank,season_clicks,season_rank")
+      .select(
+        "id,nickname,clicks,tokens,rank,season_clicks,season_rank"
+      )
       .single();
 
     if (error) throw error;
@@ -309,6 +306,54 @@ app.post("/api/click", async (req, res) => {
     });
   } catch (e) {
     res.status(500).json({ error: e.message });
+  }
+});
+
+// ОБМЕН КЛИКОВ НА ЖЕТОНЫ
+app.post("/api/exchange", async (req, res) => {
+  try {
+    const { id, amount } = req.body || {};
+
+    const allowedAmounts = [
+      100, 500, 1000, 5000, 10000
+    ];
+
+    if (
+      !validId(id) ||
+      !Number.isInteger(amount) ||
+      !allowedAmounts.includes(amount)
+    ) {
+      return res.status(400).json({
+        error: "Некорректные данные обмена"
+      });
+    }
+
+    const { data, error } = await supabase.rpc(
+      "exchange_clicks_for_tokens",
+      {
+        p_player_id: id,
+        p_amount: amount
+      }
+    );
+
+    if (error) {
+      if (
+        error.message.includes("not enough clicks") ||
+        error.message.includes("Player not found")
+      ) {
+        return res.status(400).json({
+          error: "Игрок не найден или недостаточно кликов"
+        });
+      }
+
+      throw error;
+    }
+
+    res.json(data);
+  } catch (e) {
+    res.status(500).json({
+      error: e.message
+    });
   }
 });
 
@@ -598,7 +643,7 @@ app.post("/api/calibration/finish", async (req, res) => {
       .eq("id", id)
       .eq("calibration_completed", false)
       .select(
-        "id,nickname,clicks,rank,season_clicks,season_rank,calibration_completed,season_number"
+        "id,nickname,clicks,tokens,rank,season_clicks,season_rank,calibration_completed,season_number"
       )
       .maybeSingle();
 
