@@ -1,40 +1,266 @@
+
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#160b0a"><title>КЛИКЕР РАНК — FIRE GOAT 1.3</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#160b0a">
+<title>КЛИКЕР РАНК — FIRE GOAT 1.3</title>
 <style>
 :root{--bg:#100807;--panel:#21120f;--line:#65301f;--txt:#fff1e7;--muted:#c8a99a;--red:#ff4b24;--orange:#ff8a27;--gold:#ffd166;--ice:#77dcff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#54200f,#160b09 55%,#0d0808);color:var(--txt);font:15px Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#54200f,#160b09 55%,#0d0808);color:var(--txt);font:15px Arial,sans-serif}
 header{position:sticky;top:0;background:#160b0af2;border-bottom:1px solid var(--line);z-index:5;padding:12px}
-.top,nav,main{max-width:1100px;margin:auto}.top{display:flex;justify-content:space-between;gap:10px;align-items:center}.logo{font-size:20px;font-weight:900;color:var(--gold)}.logo small{display:block;font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:4px}.status{text-align:right;color:var(--muted);font-size:12px}nav{display:flex;gap:6px;overflow:auto;padding-top:12px}nav button{white-space:nowrap;background:#321b15;color:#f7d5c4;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-weight:bold}nav button.active{background:linear-gradient(120deg,#b52b16,#ff8527);color:white}
-main{padding:20px 14px 45px}.page{display:none}.page.active{display:block}.hero,.card,.stat{background:linear-gradient(145deg,#321912,#1b100e);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 10px 25px #0005}.hero{padding:24px;background:linear-gradient(120deg,#4a1a0e,#1b100e 75%)}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--orange);font-weight:bold}h1{font-size:clamp(28px,5vw,43px);margin:8px 0}h2{margin:0 0 12px}h3{margin:8px 0}p{color:var(--muted);line-height:1.45}.stats,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;color:var(--gold);font-size:22px;margin-top:7px;overflow-wrap:anywhere}.btn{background:linear-gradient(120deg,var(--red),var(--orange));color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:bold;cursor:pointer}.btn:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#43251c;border:1px solid #81503a}.ice{background:linear-gradient(120deg,#126487,#78dfff);color:#081820}.gold{background:linear-gradient(120deg,#a86b12,#ffdb72);color:#241300}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.click-area{text-align:center;padding:22px}.big{width:min(250px,70vw);height:min(250px,70vw);border-radius:50%;border:7px solid #ffc35b;background:radial-gradient(circle at 30% 25%,#ffe39a,#ff7024 45%,#a51d12);color:white;font-size:28px;font-weight:1000;box-shadow:0 0 35px #ff5a2877;cursor:pointer}.big:active{transform:scale(.97)}.notice{padding:12px;border:1px solid #75432c;background:#342017;border-radius:10px;color:#f4c7ad;margin:12px 0}.good{background:#143322;border-color:#28744c;color:#b9f3d2}.error{background:#421b16;border-color:#a33d2b;color:#ffc3b6}.case{min-height:210px}.emoji{font-size:40px}.price{color:var(--gold);font-weight:bold;margin:10px 0}.odds{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:10px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #573023;font-size:13px}th{color:var(--orange)}tr.me{background:#67331d55}.badge{display:inline-block;border-radius:20px;background:#4a281d;padding:5px 9px;font-size:11px}.field{max-width:420px;margin:10px 0}input{width:100%;padding:12px;background:#100a09;color:white;border:1px solid #75432c;border-radius:9px}.progress{height:11px;background:#100a09;border-radius:20px;overflow:hidden;border:1px solid #75432c;margin:12px 0}.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold))}.item{padding:12px 4px;border-bottom:1px solid #573023}.muted{color:var(--muted)}.small{font-size:12px}footer{text-align:center;color:#92766a;font-size:11px;margin:25px}@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}}
+.top,nav,main{max-width:1100px;margin:auto}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.logo{font-size:20px;font-weight:900;color:var(--gold)}
+.logo small{display:block;font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:4px}
+.status{text-align:right;color:var(--muted);font-size:12px}
+nav{display:flex;gap:6px;overflow:auto;padding-top:12px}
+nav button{white-space:nowrap;background:#321b15;color:#f7d5c4;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-weight:bold}
+nav button.active{background:linear-gradient(120deg,#b52b16,#ff8527);color:white}
+main{padding:20px 14px 45px}
+.page{display:none}
+.page.active{display:block}
+.hero,.card,.stat{background:linear-gradient(145deg,#321912,#1b100e);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 10px 25px #0005}
+.hero{padding:24px;background:linear-gradient(120deg,#4a1a0e,#1b100e 75%)}
+.eyebrow{font-size:11px;letter-spacing:3px;color:var(--orange);font-weight:bold}
+h1{font-size:clamp(28px,5vw,43px);margin:8px 0}
+h2{margin:0 0 12px}
+h3{margin:8px 0}
+p{color:var(--muted);line-height:1.45}
+.stats,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat span{display:block;color:var(--muted);font-size:12px}
+.stat strong{display:block;color:var(--gold);font-size:22px;margin-top:7px;overflow-wrap:anywhere}
+.btn{background:linear-gradient(120deg,var(--red),var(--orange));color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:bold;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.secondary{background:#43251c;border:1px solid #81503a}
+.ice{background:linear-gradient(120deg,#126487,#78dfff);color:#081820}
+.gold{background:linear-gradient(120deg,#a86b12,#ffdb72);color:#241300}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.click-area{text-align:center;padding:22px}
+.big{width:min(250px,70vw);height:min(250px,70vw);border-radius:50%;border:7px solid #ffc35b;background:radial-gradient(circle at 30% 25%,#ffe39a,#ff7024 45%,#a51d12);color:white;font-size:28px;font-weight:1000;box-shadow:0 0 35px #ff5a2877;cursor:pointer}
+.big:active{transform:scale(.97)}
+.notice{padding:12px;border:1px solid #75432c;background:#342017;border-radius:10px;color:#f4c7ad;margin:12px 0}
+.good{background:#143322;border-color:#28744c;color:#b9f3d2}
+.error{background:#421b16;border-color:#a33d2b;color:#ffc3b6}
+.case{min-height:210px}
+.emoji{font-size:40px}
+.price{color:var(--gold);font-weight:bold;margin:10px 0}
+.odds{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:10px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #573023;font-size:13px}
+th{color:var(--orange)}
+tr.me{background:#67331d55}
+.badge{display:inline-block;border-radius:20px;background:#4a281d;padding:5px 9px;font-size:11px}
+.field{max-width:420px;margin:10px 0}
+input{width:100%;padding:12px;background:#100a09;color:white;border:1px solid #75432c;border-radius:9px}
+.progress{height:11px;background:#100a09;border-radius:20px;overflow:hidden;border:1px solid #75432c;margin:12px 0}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold))}
+.item{padding:12px 4px;border-bottom:1px solid #573023}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+footer{text-align:center;color:#92766a;font-size:11px;margin:25px}
+.exchange-option{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:15px 4px;border-bottom:1px solid #573023}
+.exchange-option strong{color:var(--gold)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}}
 </style>
 </head>
 <body>
-<header><div class="top"><div class="logo">🔥 КЛИКЕР РАНК<small>FIRE GOAT · VERSION 1.3</small></div><div class="status"><span id="server">Проверка сервера…</span><br><span id="mini">Игрок загружается</span></div></div>
-<nav id="nav"><button class="active" data-page="home">Главная</button><button data-page="cases">Кейсы</button><button data-page="leader">Игроки</button><button data-page="profile">Профиль</button><button data-page="inventory">Инвентарь</button><button data-page="shop">Магазин</button><button data-page="promo">Промокод</button><button data-page="tournaments">Турниры</button><button data-page="achievements">Достижения</button><button data-page="boss">Огненная долина</button></nav></header>
+<header>
+<div class="top">
+<div class="logo">🔥 КЛИКЕР РАНК<small>FIRE GOAT · VERSION 1.3</small></div>
+<div class="status"><span id="server">Проверка сервера…</span><br><span id="mini">Игрок загружается</span></div>
+</div>
+<nav id="nav">
+<button class="active" data-page="home">Главная</button>
+<button data-page="cases">Кейсы</button>
+<button data-page="leader">Игроки</button>
+<button data-page="profile">Профиль</button>
+<button data-page="inventory">Инвентарь</button>
+<button data-page="shop">Магазин</button>
+<button data-page="exchange">Обмен кликов</button>
+<button data-page="promo">Промокод</button>
+<button data-page="tournaments">Турниры</button>
+<button data-page="achievements">Достижения</button>
+<button data-page="boss">Огненная долина</button>
+</nav>
+</header>
+
 <main>
 <section class="page active" id="home">
-<div class="hero"><div class="eyebrow">СЕЗОН 1 · ОБНОВЛЕНИЕ 1.3</div><h1>FIRE GOAT</h1><p>Кликай, проходи калибровку, поднимайся в рейтинге и открывай шесть кейсов.</p><span class="badge">🔥 Огненный стиль</span> <span class="badge">🌐 Онлайн-сохранение</span> <span class="badge">🧊 Ледяной кейс</span></div>
-<div class="stats"><div class="stat"><span>Всего кликов</span><strong id="clicks">0</strong></div><div class="stat"><span>Ранг</span><strong id="rank">Дерево</strong></div><div class="stat"><span>Клики сезона</span><strong id="seasonClicks">0</strong></div><div class="stat"><span>Жетоны магазина</span><strong id="tokens">0</strong></div></div>
-<div class="card click-area" id="calPanel"><h2>Калибровка игрока</h2><p id="calText">Нужно пройти 5 матчей по 30 секунд.</p><div class="progress"><div id="progress"></div></div><div class="row" style="justify-content:center"><span class="badge" id="matchCount">0 / 5 матчей</span><span class="badge" id="timer">Матч не начат</span></div><p><button class="btn" id="start">Начать / продолжить матч</button></p><button class="big" id="calClick" disabled>КЛИК!</button><p class="small">Во время каждого матча клики отправляются на сервер.</p></div>
-<div class="card click-area" id="playPanel" hidden><h2>Играй!</h2><button class="big" id="click">КЛИК!</button><p class="small">Обычные клики сохраняются онлайн.</p></div>
+<div class="hero">
+<div class="eyebrow">СЕЗОН 1 · ОБНОВЛЕНИЕ 1.3</div>
+<h1>FIRE GOAT</h1>
+<p>Кликай, проходи калибровку, поднимайся в рейтинге и открывай шесть кейсов.</p>
+<span class="badge">🔥 Огненный стиль</span>
+<span class="badge">🌐 Онлайн-сохранение</span>
+<span class="badge">🧊 Ледяной кейс</span>
+</div>
+<div class="stats">
+<div class="stat"><span>Всего кликов</span><strong id="clicks">0</strong></div>
+<div class="stat"><span>Ранг</span><strong id="rank">Дерево</strong></div>
+<div class="stat"><span>Клики сезона</span><strong id="seasonClicks">0</strong></div>
+<div class="stat"><span>Жетоны магазина</span><strong id="tokens">0</strong></div>
+</div>
+<div class="card click-area" id="calPanel">
+<h2>Калибровка игрока</h2>
+<p id="calText">Нужно пройти 5 матчей по 30 секунд.</p>
+<div class="progress"><div id="progress"></div></div>
+<div class="row" style="justify-content:center">
+<span class="badge" id="matchCount">0 / 5 матчей</span>
+<span class="badge" id="timer">Матч не начат</span>
+</div>
+<p><button class="btn" id="start">Начать / продолжить матч</button></p>
+<button class="big" id="calClick" disabled>КЛИК!</button>
+<p class="small">Во время каждого матча клики отправляются на сервер.</p>
+</div>
+<div class="card click-area" id="playPanel" hidden>
+<h2>Играй!</h2>
+<button class="big" id="click">КЛИК!</button>
+<p class="small">Обычные клики сохраняются онлайн.</p>
+</div>
 <div id="message" class="notice">Подключение к серверу…</div>
 </section>
-<section class="page" id="cases"><div class="hero"><div class="eyebrow">КОЛЛЕКЦИЯ</div><h1>КЕЙСЫ</h1><p>Открывай кейсы за жетоны магазина. Жетоны отдельные от серверных кликов.</p></div><div class="notice">Жетоны начисляются за клики и сохраняются в браузере этого устройства. Покупки не изменяют онлайн-рейтинг.</div><div class="grid" id="caseGrid"></div><div class="card" id="caseResult" hidden></div></section>
-<section class="page" id="leader"><div class="row" style="justify-content:space-between"><h1>ТАБЛИЦА ИГРОКОВ</h1><button class="btn secondary" id="refresh">Обновить</button></div><div class="card" style="overflow:auto"><table><thead><tr><th>#</th><th>Игрок</th><th>Клики</th><th>Ранг</th><th>Калибровка</th></tr></thead><tbody id="leaderBody"><tr><td colspan="5">Загрузка…</td></tr></tbody></table></div></section>
-<section class="page" id="profile"><h1>ПРОФИЛЬ</h1><div class="card"><h3>Никнейм</h3><div class="field"><input id="nickname" maxlength="18" placeholder="Твой никнейм"></div><button class="btn" id="saveNick">Сохранить ник</button><hr><p>Всего кликов: <b id="pClicks">0</b></p><p>Ранг: <b id="pRank">Дерево</b></p><p>Клики сезона: <b id="pSeason">0</b></p><p>Калибровка: <b id="pCal">Не пройдена</b></p><p class="small muted" id="playerId"></p></div><div id="profileMsg" class="notice">Профиль загружается…</div></section>
-<section class="page" id="inventory"><h1>ИНВЕНТАРЬ</h1><div class="card" id="inventoryList">Пока пусто. Открой кейс.</div></section>
-<section class="page" id="shop"><h1>МАГАЗИН</h1><div class="stats"><div class="stat"><span>Жетоны</span><strong id="shopTokens">0</strong></div><div class="stat"><span>Покупок</span><strong id="boughtCount">0</strong></div></div><div class="grid" id="shopGrid"></div><p class="small muted">Магазин локальный. Его покупки не списывают клики с сервера.</p></section>
-<section class="page" id="promo"><h1>ПРОМОКОД</h1><div class="card"><p>Промокод RANKS89 даёт 1000 жетонов магазина. Одно использование на этом устройстве.</p><div class="field"><input id="promoInput" placeholder="Введи промокод"></div><button class="btn" id="usePromo">Активировать</button><div id="promoMsg" class="notice" hidden></div></div></section>
-<section class="page" id="tournaments"><h1>ТУРНИРЫ И ИСПЫТАНИЯ</h1><div class="grid"><div class="card"><div class="emoji">🔥</div><h3>Огненный спринт</h3><p>Набери больше кликов в сезонном рейтинге.</p></div><div class="card"><div class="emoji">🧊</div><h3>Ледяной вызов</h3><p>Собери предметы ледяного кейса.</p></div><div class="card"><div class="emoji">🐐</div><h3>Испытание козы</h3><p>Собери коллекцию кейса «Козы».</p></div></div><div class="notice">Это внутриигровые испытания. Автоматической выдачи призов сервер версии 1.3 пока не делает.</div></section>
-<section class="page" id="achievements"><h1>ДОСТИЖЕНИЯ</h1><div class="card" id="achievementsList"></div></section>
-<section class="page" id="boss"><div class="hero"><div class="eyebrow">ОСОБАЯ ЗОНА</div><h1>🔥 ОГНЕННАЯ ДОЛИНА</h1><p>Собери редкие предметы огненной коллекции.</p></div><div class="grid"><div class="card"><div class="emoji">🐐</div><h3>Огненная коза</h3><p>Редкий предмет из кейса «Козы».</p></div><div class="card"><div class="emoji">🌋</div><h3>Сердце вулкана</h3><p>Редкий предмет из кейса «Пламя».</p></div><div class="card"><div class="emoji">🔥</div><h3>Испытание огня</h3><p>Собери огненные предметы.</p></div></div></section>
+
+<section class="page" id="cases">
+<div class="hero">
+<div class="eyebrow">КОЛЛЕКЦИЯ</div>
+<h1>КЕЙСЫ</h1>
+<p>Открывай кейсы за жетоны магазина.</p>
+</div>
+<div class="notice">Жетоны можно получить через обмен кликов. Старые жетоны магазина на этом устройстве также сохраняются.</div>
+<div class="grid" id="caseGrid"></div>
+<div class="card" id="caseResult" hidden></div>
+</section>
+
+<section class="page" id="leader">
+<div class="row" style="justify-content:space-between">
+<h1>ТАБЛИЦА ИГРОКОВ</h1>
+<button class="btn secondary" id="refresh">Обновить</button>
+</div>
+<div class="card" style="overflow:auto">
+<table>
+<thead><tr><th>#</th><th>Игрок</th><th>Клики</th><th>Ранг</th><th>Калибровка</th></tr></thead>
+<tbody id="leaderBody"><tr><td colspan="5">Загрузка…</td></tr></tbody>
+</table>
+</div>
+</section>
+
+<section class="page" id="profile">
+<h1>ПРОФИЛЬ</h1>
+<div class="card">
+<h3>Никнейм</h3>
+<div class="field"><input id="nickname" maxlength="18" placeholder="Твой никнейм"></div>
+<button class="btn" id="saveNick">Сохранить ник</button>
+<hr>
+<p>Всего кликов: <b id="pClicks">0</b></p>
+<p>Ранг: <b id="pRank">Дерево</b></p>
+<p>Клики сезона: <b id="pSeason">0</b></p>
+<p>Жетоны сервера: <b id="pTokens">0</b></p>
+<p>Калибровка: <b id="pCal">Не пройдена</b></p>
+<p class="small muted" id="playerId"></p>
+</div>
+<div id="profileMsg" class="notice">Профиль загружается…</div>
+</section>
+
+<section class="page" id="inventory">
+<h1>ИНВЕНТАРЬ</h1>
+<div class="card" id="inventoryList">Пока пусто. Открой кейс.</div>
+</section>
+
+<section class="page" id="shop">
+<h1>МАГАЗИН</h1>
+<div class="stats">
+<div class="stat"><span>Жетоны</span><strong id="shopTokens">0</strong></div>
+<div class="stat"><span>Покупок</span><strong id="boughtCount">0</strong></div>
+</div>
+<div class="grid" id="shopGrid"></div>
+<p class="small muted">Покупки магазина сохраняются на этом устройстве.</p>
+</section>
+
+<section class="page" id="exchange">
+<div class="hero">
+<div class="eyebrow">СЕРВЕРНЫЙ ОБМЕН</div>
+<h1>💰 ОБМЕН КЛИКОВ</h1>
+<p>Обменивай накопленные клики на жетоны. Клики будут списаны с твоего серверного баланса.</p>
+</div>
+<div class="stats">
+<div class="stat"><span>Твои клики</span><strong id="exchangeClicks">0</strong></div>
+<div class="stat"><span>Серверные жетоны</span><strong id="exchangeTokens">0</strong></div>
+</div>
+<div class="card">
+<h2>Выбери обмен</h2>
+<div class="exchange-option">
+<div><strong>100 кликов</strong><div class="small muted">Получишь 50 жетонов</div></div>
+<button class="btn" data-exchange="100">Обменять</button>
+</div>
+<div class="exchange-option">
+<div><strong>500 кликов</strong><div class="small muted">Получишь 250 жетонов</div></div>
+<button class="btn" data-exchange="500">Обменять</button>
+</div>
+<div class="exchange-option">
+<div><strong>1 000 кликов</strong><div class="small muted">Получишь 500 жетонов</div></div>
+<button class="btn" data-exchange="1000">Обменять</button>
+</div>
+<div class="exchange-option">
+<div><strong>5 000 кликов</strong><div class="small muted">Получишь 2 500 жетонов</div></div>
+<button class="btn" data-exchange="5000">Обменять</button>
+</div>
+<div class="exchange-option">
+<div><strong>10 000 кликов</strong><div class="small muted">Получишь 5 000 жетонов</div></div>
+<button class="btn gold" data-exchange="10000">Обменять</button>
+</div>
+<div id="exchangeMsg" class="notice">Обмен выполняется через сервер.</div>
+</div>
+</section>
+
+<section class="page" id="promo">
+<h1>ПРОМОКОД</h1>
+<div class="card">
+<p>Промокод RANKS89 даёт 1000 дополнительных жетонов магазина. Одно использование на этом устройстве.</p>
+<div class="field"><input id="promoInput" placeholder="Введи промокод"></div>
+<button class="btn" id="usePromo">Активировать</button>
+<div id="promoMsg" class="notice" hidden></div>
+</div>
+</section>
+
+<section class="page" id="tournaments">
+<h1>ТУРНИРЫ И ИСПЫТАНИЯ</h1>
+<div class="grid">
+<div class="card"><div class="emoji">🔥</div><h3>Огненный спринт</h3><p>Набери больше кликов в сезонном рейтинге.</p></div>
+<div class="card"><div class="emoji">🧊</div><h3>Ледяной вызов</h3><p>Собери предметы ледяного кейса.</p></div>
+<div class="card"><div class="emoji">🐐</div><h3>Испытание козы</h3><p>Собери коллекцию кейса «Козы».</p></div>
+</div>
+<div class="notice">Это внутриигровые испытания. Автоматической выдачи призов сервер версии 1.3 пока не делает.</div>
+</section>
+
+<section class="page" id="achievements">
+<h1>ДОСТИЖЕНИЯ</h1>
+<div class="card" id="achievementsList"></div>
+</section>
+
+<section class="page" id="boss">
+<div class="hero">
+<div class="eyebrow">ОСОБАЯ ЗОНА</div>
+<h1>🔥 ОГНЕННАЯ ДОЛИНА</h1>
+<p>Собери редкие предметы огненной коллекции.</p>
+</div>
+<div class="grid">
+<div class="card"><div class="emoji">🐐</div><h3>Огненная коза</h3><p>Редкий предмет из кейса «Козы».</p></div>
+<div class="card"><div class="emoji">🌋</div><h3>Сердце вулкана</h3><p>Редкий предмет из кейса «Пламя».</p></div>
+<div class="card"><div class="emoji">🔥</div><h3>Испытание огня</h3><p>Собери огненные предметы.</p></div>
+</div>
+</section>
+
 <footer>КЛИКЕР РАНК · FIRE GOAT 1.3</footer>
 </main>
+
 <script>
 "use strict";
+
 const API="https://kliker-rank-online.onrender.com";
 const $=id=>document.getElementById(id);
 const read=(k,d)=>{try{let x=localStorage.getItem(k);return x===null?d:JSON.parse(x)}catch{return d}};
@@ -42,10 +268,24 @@ const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const fmt=n=>Number(n||0).toLocaleString("ru-RU");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const makeId=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch{}return "player-"+Date.now()+"-"+Math.random().toString(36).slice(2)};
-const playerId=read("kr13_id",makeId());save("kr13_id",playerId);
-let nickname=read("kr13_nick","Игрок"),player=null,calibration={completed:false,matches:[]},active=null;
-let tokens=Number(read("kr13_tokens",0)),spent=Number(read("kr13_spent",0)),inventory=read("kr13_inventory",[]),bought=read("kr13_bought",[]),promos=read("kr13_promos",[]);
+
+const playerId=read("kr13_id",makeId());
+save("kr13_id",playerId);
+
+let nickname=read("kr13_nick","Игрок");
+let player=null;
+let calibration={completed:false,matches:[]};
+let active=null;
+
+/* Старые локальные жетоны сохраняются, но новые обменные жетоны идут с сервера. */
+let tokens=Number(read("kr13_tokens",0));
+let spent=Number(read("kr13_spent",0));
+let inventory=read("kr13_inventory",[]);
+let bought=read("kr13_bought",[]);
+let promos=read("kr13_promos",[]);
+
 let calBuffer=0,calSending=false,normalBuffer=0,normalSending=false,timerLoop=null;
+
 const cases=[
 {id:"kliker",name:"KLIKER",emoji:"🔥",price:10000,drops:[["Огонь","🔥",50],["Вода","💧",50]]},
 {id:"wolar",name:"WOLAR",emoji:"🐭",price:5000,drops:[["Какашка","💩",50],["Цифры","🔢",35],["Мышь","🐭",15]]},
@@ -54,38 +294,447 @@ const cases=[
 {id:"ice",name:"Льда",emoji:"🧊",price:20000,drops:[["Снежинка","❄️",55],["Ледяной кристалл","💎",30],["Ледяное сердце","💠",15]]},
 {id:"legend",name:"Легенды",emoji:"👑",price:40000,drops:[["Сияние","🌟",60],["Корона легенды","👑",30],["Абсолют","♾️",10]]}
 ];
-const shop=[{id:"zombie",name:"Скин кнопки «Зомби»",emoji:"🧟",price:50000},{id:"ember",name:"Скин «Уголь»",emoji:"🔥",price:15000},{id:"frost",name:"Скин «Мороз»",emoji:"❄️",price:18000}];
-async function api(path,body){let r=await fetch(API+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});let d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Ошибка "+r.status);return d}
-function msg(t,type=""){ $("message").textContent=t;$("message").className="notice "+type}
-function balance(){return Math.max(0,tokens-spent)}
-function renderStats(){let c=player?.clicks||0,s=player?.season_clicks||0,r=player?.rank||"Дерево";$("clicks").textContent=fmt(c);$("rank").textContent=r;$("seasonClicks").textContent=fmt(s);$("tokens").textContent=fmt(balance());$("shopTokens").textContent=fmt(balance());$("boughtCount").textContent=bought.length;$("pClicks").textContent=fmt(c);$("pRank").textContent=r;$("pSeason").textContent=fmt(s);$("pCal").textContent=calibration.completed?"Пройдена":"Не пройдена";$("mini").textContent=nickname+" · "+r}
-function awardTokens(n){tokens+=n;save("kr13_tokens",tokens);renderStats()}
-function showPage(id){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));if(id==="leader")loadLeader();if(id==="inventory")renderInventory();if(id==="achievements")renderAchievements()}
-$("nav").onclick=e=>{let b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)};
-function renderCases(){$("caseGrid").innerHTML=cases.map(c=>`<div class="card case"><div class="emoji">${c.emoji}</div><h3>${c.name}</h3><div class="price">${fmt(c.price)} жетонов</div><div class="odds">${c.drops.map(d=>`${d[1]} ${d[0]} — ${d[2]}%`).join("<br>")}</div><button class="btn ${c.id==="ice"?"ice":c.id==="legend"?"gold":""}" data-case="${c.id}">Открыть кейс</button></div>`).join("")}
-function addItem(name,emoji,source){inventory.push({name,emoji,source});save("kr13_inventory",inventory);renderInventory()}
-function renderInventory(){$("inventoryList").innerHTML=inventory.length?inventory.slice().reverse().map((x,i)=>`<div class="item"><b>${esc(x.emoji)} ${esc(x.name)}</b><div class="small muted">${esc(x.source)}</div></div>`).join(""):"Пока пусто. Открой кейс."}
-$("caseGrid").onclick=e=>{let b=e.target.closest("[data-case]");if(!b)return;let c=cases.find(x=>x.id===b.dataset.case);if(balance()<c.price){$("caseResult").hidden=false;$("caseResult").textContent="Не хватает жетонов: нужно ещё "+fmt(c.price-balance());return}spent+=c.price;save("kr13_spent",spent);let n=Math.random()*100,sum=0,d=c.drops[c.drops.length-1];for(let x of c.drops){sum+=x[2];if(n<sum){d=x;break}}addItem(d[0],d[1],"Кейс «"+c.name+"»");$("caseResult").hidden=false;$("caseResult").innerHTML=`Выпало: <b>${d[1]} ${esc(d[0])}</b>!`;renderStats()};
-function renderShop(){$("shopGrid").innerHTML=shop.map(x=>`<div class="card"><div class="emoji">${x.emoji}</div><h3>${x.name}</h3><div class="price">${fmt(x.price)} жетонов</div><button class="btn secondary" data-buy="${x.id}" ${bought.includes(x.id)?"disabled":""}>${bought.includes(x.id)?"Куплено":"Купить"}</button></div>`).join("")}
-$("shopGrid").onclick=e=>{let b=e.target.closest("[data-buy]");if(!b)return;let x=shop.find(z=>z.id===b.dataset.buy);if(!x||bought.includes(x.id))return;if(balance()<x.price){msg("Недостаточно жетонов.","error");return}spent+=x.price;bought.push(x.id);save("kr13_spent",spent);save("kr13_bought",bought);addItem(x.name,x.emoji,"Магазин");renderShop();renderStats();msg("Покупка добавлена в инвентарь.","good")};
-function renderAchievements(){let a=[["Первый клик",(player?.clicks||0)>=1],["Калибровка",calibration.completed],["Дерево",(player?.clicks||0)>=500],["Бронза",(player?.clicks||0)>=675],["Серебро",(player?.clicks||0)>=750],["Коллекционер",inventory.length>=5],["Легендарный предмет",inventory.some(x=>x.source==="Кейс «Легенды»")]];$("achievementsList").innerHTML=a.map(x=>`<div class="item">${x[1]?"🏅":"🔒"} <b>${x[0]}</b> <span class="badge">${x[1]?"Получено":"Не получено"}</span></div>`).join("")}
-async function loadLeader(){try{let list=await api("/api/players");$("leaderBody").innerHTML=list.length?list.map((p,i)=>`<tr class="${p.id===playerId?"me":""}"><td>${i+1}</td><td>${esc(p.nickname)}</td><td>${fmt(p.season_clicks)}</td><td>${esc(p.season_rank)}</td><td>${p.calibration_completed?"Пройдена":"Нет"}</td></tr>`).join(""):'<tr><td colspan="5">Игроков пока нет</td></tr>'}catch(e){$("leaderBody").innerHTML=`<tr><td colspan="5">${esc(e.message)}</td></tr>`}}
+
+const shop=[
+{id:"zombie",name:"Скин кнопки «Зомби»",emoji:"🧟",price:50000},
+{id:"ember",name:"Скин «Уголь»",emoji:"🔥",price:15000},
+{id:"frost",name:"Скин «Мороз»",emoji:"❄️",price:18000}
+];
+
+async function api(path,body){
+let r=await fetch(API+path,{
+method:body?"POST":"GET",
+headers:{"Content-Type":"application/json"},
+body:body?JSON.stringify(body):undefined
+});
+let d=await r.json().catch(()=>({}));
+if(!r.ok)throw Error(d.error||"Ошибка "+r.status);
+return d;
+}
+
+function msg(t,type=""){
+$("message").textContent=t;
+$("message").className="notice "+type;
+}
+
+function serverTokens(){
+return Number(player?.tokens||0);
+}
+
+function balance(){
+return Math.max(0,serverTokens()+tokens-spent);
+}
+
+function renderStats(){
+let c=player?.clicks||0;
+let s=player?.season_clicks||0;
+let r=player?.rank||"Дерево";
+
+$("clicks").textContent=fmt(c);
+$("rank").textContent=r;
+$("seasonClicks").textContent=fmt(s);
+$("tokens").textContent=fmt(balance());
+$("shopTokens").textContent=fmt(balance());
+$("boughtCount").textContent=bought.length;
+
+$("pClicks").textContent=fmt(c);
+$("pRank").textContent=r;
+$("pSeason").textContent=fmt(s);
+$("pTokens").textContent=fmt(serverTokens());
+$("pCal").textContent=calibration.completed?"Пройдена":"Не пройдена";
+
+$("exchangeClicks").textContent=fmt(c);
+$("exchangeTokens").textContent=fmt(serverTokens());
+$("mini").textContent=nickname+" · "+r;
+}
+
+function awardTokens(n){
+tokens+=n;
+save("kr13_tokens",tokens);
+renderStats();
+}
+
+function showPage(id){
+document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));
+document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
+if(id==="leader")loadLeader();
+if(id==="inventory")renderInventory();
+if(id==="achievements")renderAchievements();
+if(id==="exchange")renderStats();
+}
+
+$("nav").onclick=e=>{
+let b=e.target.closest("[data-page]");
+if(b)showPage(b.dataset.page);
+};
+
+function renderCases(){
+$("caseGrid").innerHTML=cases.map(c=>`
+<div class="card case">
+<div class="emoji">${c.emoji}</div>
+<h3>${c.name}</h3>
+<div class="price">${fmt(c.price)} жетонов</div>
+<div class="odds">${c.drops.map(d=>`${d[1]} ${d[0]} — ${d[2]}%`).join("<br>")}</div>
+<button class="btn ${c.id==="ice"?"ice":c.id==="legend"?"gold":""}" data-case="${c.id}">Открыть кейс</button>
+</div>`).join("");
+}
+
+function addItem(name,emoji,source){
+inventory.push({name,emoji,source});
+save("kr13_inventory",inventory);
+renderInventory();
+}
+
+function renderInventory(){
+$("inventoryList").innerHTML=inventory.length?
+inventory.slice().reverse().map(x=>`
+<div class="item">
+<b>${esc(x.emoji)} ${esc(x.name)}</b>
+<div class="small muted">${esc(x.source)}</div>
+</div>`).join("")
+:"Пока пусто. Открой кейс.";
+}
+
+$("caseGrid").onclick=e=>{
+let b=e.target.closest("[data-case]");
+if(!b)return;
+
+let c=cases.find(x=>x.id===b.dataset.case);
+if(balance()<c.price){
+$("caseResult").hidden=false;
+$("caseResult").textContent="Не хватает жетонов: нужно ещё "+fmt(c.price-balance());
+return;
+}
+
+spent+=c.price;
+save("kr13_spent",spent);
+
+let n=Math.random()*100,sum=0,d=c.drops[c.drops.length-1];
+for(let x of c.drops){
+sum+=x[2];
+if(n<sum){d=x;break}
+}
+
+addItem(d[0],d[1],"Кейс «"+c.name+"»");
+$("caseResult").hidden=false;
+$("caseResult").innerHTML=`Выпало: <b>${d[1]} ${esc(d[0])}</b>!`;
+renderStats();
+};
+
+function renderShop(){
+$("shopGrid").innerHTML=shop.map(x=>`
+<div class="card">
+<div class="emoji">${x.emoji}</div>
+<h3>${x.name}</h3>
+<div class="price">${fmt(x.price)} жетонов</div>
+<button class="btn secondary" data-buy="${x.id}" ${bought.includes(x.id)?"disabled":""}>
+${bought.includes(x.id)?"Куплено":"Купить"}
+</button>
+</div>`).join("");
+}
+
+$("shopGrid").onclick=e=>{
+let b=e.target.closest("[data-buy]");
+if(!b)return;
+
+let x=shop.find(z=>z.id===b.dataset.buy);
+if(!x||bought.includes(x.id))return;
+
+if(balance()<x.price){
+msg("Недостаточно жетонов.","error");
+return;
+}
+
+spent+=x.price;
+bought.push(x.id);
+save("kr13_spent",spent);
+save("kr13_bought",bought);
+addItem(x.name,x.emoji,"Магазин");
+renderShop();
+renderStats();
+msg("Покупка добавлена в инвентарь.","good");
+};
+
+function renderAchievements(){
+let a=[
+["Первый клик",(player?.clicks||0)>=1],
+["Калибровка",calibration.completed],
+["Дерево",(player?.clicks||0)>=500],
+["Бронза",(player?.clicks||0)>=675],
+["Серебро",(player?.clicks||0)>=750],
+["Коллекционер",inventory.length>=5],
+["Легендарный предмет",inventory.some(x=>x.source==="Кейс «Легенды»")]
+];
+
+$("achievementsList").innerHTML=a.map(x=>`
+<div class="item">
+${x[1]?"🏅":"🔒"} <b>${x[0]}</b>
+<span class="badge">${x[1]?"Получено":"Не получено"}</span>
+</div>`).join("");
+}
+
+async function loadLeader(){
+try{
+let list=await api("/api/players");
+$("leaderBody").innerHTML=list.length?
+list.map((p,i)=>`
+<tr class="${p.id===playerId?"me":""}">
+<td>${i+1}</td>
+<td>${esc(p.nickname)}</td>
+<td>${fmt(p.season_clicks)}</td>
+<td>${esc(p.season_rank)}</td>
+<td>${p.calibration_completed?"Пройдена":"Нет"}</td>
+</tr>`).join("")
+:'<tr><td colspan="5">Игроков пока нет</td></tr>';
+}catch(e){
+$("leaderBody").innerHTML=`<tr><td colspan="5">${esc(e.message)}</td></tr>`;
+}
+}
+
 $("refresh").onclick=loadLeader;
-function updateCalibration(){let done=(calibration.matches||[]).filter(x=>x.finished_at).length;$("matchCount").textContent=done+" / 5 матчей";$("progress").style.width=(done/5*100)+"%";let completed=calibration.completed||player?.calibration_completed;$("calPanel").hidden=!!completed;$("playPanel").hidden=!completed;$("calClick").disabled=!active||remaining()<=0;renderStats()}
-function remaining(){return active?Math.max(0,30-(Date.now()-new Date(active.startedAt).getTime())/1000):0}
-function timerTick(){if(!active)return;let left=Math.ceil(remaining());$("timer").textContent=left>0?"Осталось: "+left+" сек.":"Время вышло";$("calClick").disabled=left<=0;if(left<=0){clearInterval(timerLoop);timerLoop=null;flushCal().then(finishMatch).catch(e=>msg(e.message,"error"))}}
-async function startMatch(){try{let d=await api("/api/calibration/start",{id:playerId,nickname});active={token:d.token,matchNumber:d.matchNumber,startedAt:d.startedAt};$("start").disabled=true;timerTick();if(timerLoop)clearInterval(timerLoop);timerLoop=setInterval(timerTick,250);updateCalibration()}catch(e){msg(e.message,"error")}}
+
+/* ОБМЕН КЛИКОВ НА ЖЕТОНЫ */
+$("exchange").onclick=undefined;
+
+$("exchange").addEventListener("click",()=>renderStats());
+
+$("exchange").querySelectorAll("[data-exchange]").forEach(button=>{
+button.addEventListener("click",async()=>{
+let amount=Number(button.dataset.exchange);
+let result=$("exchangeMsg");
+
+if(!player){
+result.textContent="Игрок ещё не загружен.";
+result.className="notice error";
+return;
+}
+
+if(Number(player.clicks||0)<amount){
+result.textContent="Недостаточно кликов для этого обмена.";
+result.className="notice error";
+return;
+}
+
+if(!confirm("Обменять "+fmt(amount)+" кликов на "+fmt(amount/2)+" жетонов? Клики будут списаны.")){
+return;
+}
+
+button.disabled=true;
+result.textContent="Выполняется обмен...";
+result.className="notice";
+
+try{
+let data=await api("/api/exchange",{id:playerId,amount});
+
+await refreshPlayer();
+
+result.textContent="Обмен выполнен! Списано "+fmt(amount)+" кликов. Начислено "+fmt(amount/2)+" жетонов.";
+result.className="notice good";
+renderStats();
+}catch(e){
+result.textContent="Ошибка обмена: "+e.message;
+result.className="notice error";
+}finally{
+button.disabled=false;
+}
+});
+});
+
+function updateCalibration(){
+let done=(calibration.matches||[]).filter(x=>x.finished_at).length;
+$("matchCount").textContent=done+" / 5 матчей";
+$("progress").style.width=(done/5*100)+"%";
+
+let completed=calibration.completed||player?.calibration_completed;
+$("calPanel").hidden=!!completed;
+$("playPanel").hidden=!completed;
+$("calClick").disabled=!active||remaining()<=0;
+
+renderStats();
+}
+
+function remaining(){
+return active?Math.max(0,30-(Date.now()-new Date(active.startedAt).getTime())/1000):0;
+}
+
+function timerTick(){
+if(!active)return;
+let left=Math.ceil(remaining());
+$("timer").textContent=left>0?"Осталось: "+left+" сек.":"Время вышло";
+$("calClick").disabled=left<=0;
+
+if(left<=0){
+clearInterval(timerLoop);
+timerLoop=null;
+flushCal().then(finishMatch).catch(e=>msg(e.message,"error"));
+}
+}
+
+async function startMatch(){
+try{
+let d=await api("/api/calibration/start",{id:playerId,nickname});
+active={token:d.token,matchNumber:d.matchNumber,startedAt:d.startedAt};
+$("start").disabled=true;
+timerTick();
+if(timerLoop)clearInterval(timerLoop);
+timerLoop=setInterval(timerTick,250);
+updateCalibration();
+}catch(e){
+msg(e.message,"error");
+}
+}
+
 $("start").onclick=startMatch;
-async function flushCal(){if(calSending||calBuffer<=0)return;calSending=true;try{while(calBuffer>0){let n=Math.min(30,calBuffer);calBuffer-=n;await api("/api/calibration/report",{id:playerId,token:active.token,delta:n})}}finally{calSending=false}}
-$("calClick").onclick=()=>{if(!active||remaining()<=0)return;calBuffer++;$("calClick").disabled=remaining()<=0;flushCal().catch(e=>msg(e.message,"error"))};
-async function finishMatch(){if(!active)return;try{await flushCal();let d=await api("/api/calibration/finish",{id:playerId,token:active.token});active=null;await refreshPlayer();if(d.calibrationCompleted){msg("Калибровка пройдена! Начислено "+fmt(d.calibrationClicks)+" кликов.","good")}else{msg("Матч завершён. Пройдено матчей: "+d.completedMatches+" из 5.","good")}await loadCalibration()}catch(e){msg(e.message,"error")}finally{$("start").disabled=false;updateCalibration()}}
-async function loadCalibration(){calibration=await api("/api/calibration/"+encodeURIComponent(playerId));updateCalibration()}
-async function refreshPlayer(){player=await api("/api/players",{id:playerId,nickname});nickname=player.nickname||nickname;renderStats();$("nickname").value=nickname}
-async function flushNormal(){if(normalSending||normalBuffer<=0)return;normalSending=true;try{while(normalBuffer>0){let n=Math.min(30,normalBuffer);normalBuffer-=n;let d=await api("/api/click",{id:playerId,delta:n});player=d.player;awardTokens(n);renderStats()}}catch(e){msg(e.message,"error")}finally{normalSending=false}}
-$("click").onclick=()=>{if(!calibration.completed)return;normalBuffer++;flushNormal()};
-$("saveNick").onclick=async()=>{let v=$("nickname").value.trim().slice(0,18)||"Игрок";nickname=v;save("kr13_nick",v);try{await refreshPlayer();$("profileMsg").textContent="Никнейм сохранён на сервере."}catch(e){$("profileMsg").textContent=e.message}};
-$("usePromo").onclick=()=>{let code=$("promoInput").value.trim().toUpperCase();$("promoMsg").hidden=false;if(code!=="RANKS89"){$("promoMsg").textContent="Промокод не найден.";return}if(promos.includes(code)){$("promoMsg").textContent="Этот промокод уже использован.";return}promos.push(code);save("kr13_promos",promos);awardTokens(1000);$("promoMsg").textContent="Готово! Начислено 1000 жетонов магазина."};
-async function init(){renderCases();renderShop();renderInventory();$("playerId").textContent="ID: "+playerId;$("nickname").value=nickname;try{await refreshPlayer();await loadCalibration();$("server").textContent="● Сервер онлайн · API 1.3";msg(calibration.completed?"Калибровка пройдена. Можно кликать!":"Пройди калибровку: 5 матчей по 30 секунд.");if(!calibration.completed){let unfinished=(calibration.matches||[]).find(x=>!x.finished_at);if(unfinished){let d=await api("/api/calibration/start",{id:playerId,nickname});active={token:d.token,matchNumber:d.matchNumber,startedAt:d.startedAt};timerTick();timerLoop=setInterval(timerTick,250)}}}catch(e){$("server").textContent="● Сервер недоступен";msg("Ошибка подключения: "+e.message,"error");$("profileMsg").textContent=e.message}renderStats();updateCalibration()}
+
+async function flushCal(){
+if(calSending||calBuffer<=0)return;
+calSending=true;
+try{
+while(calBuffer>0){
+let n=Math.min(30,calBuffer);
+calBuffer-=n;
+await api("/api/calibration/report",{id:playerId,token:active.token,delta:n});
+}
+}finally{
+calSending=false;
+}
+}
+
+$("calClick").onclick=()=>{
+if(!active||remaining()<=0)return;
+calBuffer++;
+$("calClick").disabled=remaining()<=0;
+flushCal().catch(e=>msg(e.message,"error"));
+};
+
+async function finishMatch(){
+if(!active)return;
+try{
+await flushCal();
+let d=await api("/api/calibration/finish",{id:playerId,token:active.token});
+active=null;
+await refreshPlayer();
+
+if(d.calibrationCompleted){
+msg("Калибровка пройдена! Начислено "+fmt(d.calibrationClicks)+" кликов.","good");
+}else{
+msg("Матч завершён. Пройдено матчей: "+d.completedMatches+" из 5.","good");
+}
+
+await loadCalibration();
+}catch(e){
+msg(e.message,"error");
+}finally{
+$("start").disabled=false;
+updateCalibration();
+}
+}
+
+async function loadCalibration(){
+calibration=await api("/api/calibration/"+encodeURIComponent(playerId));
+updateCalibration();
+}
+
+async function refreshPlayer(){
+player=await api("/api/players",{id:playerId,nickname});
+nickname=player.nickname||nickname;
+renderStats();
+$("nickname").value=nickname;
+}
+
+async function flushNormal(){
+if(normalSending||normalBuffer<=0)return;
+normalSending=true;
+
+try{
+while(normalBuffer>0){
+let n=Math.min(30,normalBuffer);
+normalBuffer-=n;
+let d=await api("/api/click",{id:playerId,delta:n});
+player=d.player;
+renderStats();
+}
+}catch(e){
+msg(e.message,"error");
+}finally{
+normalSending=false;
+}
+}
+
+$("click").onclick=()=>{
+if(!calibration.completed)return;
+normalBuffer++;
+flushNormal();
+};
+
+$("saveNick").onclick=async()=>{
+let v=$("nickname").value.trim().slice(0,18)||"Игрок";
+nickname=v;
+save("kr13_nick",v);
+
+try{
+await refreshPlayer();
+$("profileMsg").textContent="Никнейм сохранён на сервере.";
+}catch(e){
+$("profileMsg").textContent=e.message;
+}
+};
+
+$("usePromo").onclick=()=>{
+let code=$("promoInput").value.trim().toUpperCase();
+$("promoMsg").hidden=false;
+
+if(code!=="RANKS89"){
+$("promoMsg").textContent="Промокод не найден.";
+return;
+}
+
+if(promos.includes(code)){
+$("promoMsg").textContent="Этот промокод уже использован.";
+return;
+}
+
+promos.push(code);
+save("kr13_promos",promos);
+awardTokens(1000);
+$("promoMsg").textContent="Готово! Начислено 1000 дополнительных жетонов магазина.";
+};
+
+async function init(){
+renderCases();
+renderShop();
+renderInventory();
+
+$("playerId").textContent="ID: "+playerId;
+$("nickname").value=nickname;
+
+try{
+await refreshPlayer();
+await loadCalibration();
+
+$("server").textContent="● Сервер онлайн · API 1.3";
+msg(calibration.completed?"Калибровка пройдена. Можно кликать!":"Пройди калибровку: 5 матчей по 30 секунд.");
+
+if(!calibration.completed){
+let unfinished=(calibration.matches||[]).find(x=>!x.finished_at);
+if(unfinished){
+let d=await api("/api/calibration/start",{id:playerId,nickname});
+active={token:d.token,matchNumber:d.matchNumber,startedAt:d.startedAt};
+timerTick();
+timerLoop=setInterval(timerTick,250);
+}
+}
+}catch(e){
+$("server").textContent="● Сервер недоступен";
+msg("Ошибка подключения: "+e.message,"error");
+$("profileMsg").textContent=e.message;
+}
+
+renderStats();
+updateCalibration();
+}
+
 init();
 </script>
-</body></html>
+</body>
+</html>
