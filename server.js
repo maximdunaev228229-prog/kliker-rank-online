@@ -20,8 +20,10 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: "20kb" }));
 app.use(express.static(__dirname));
 
-if (!process.env.SUPABASE_URL ||
-    !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+if (
+  !process.env.SUPABASE_URL ||
+  !process.env.SUPABASE_SERVICE_ROLE_KEY
+) {
   throw new Error("Не заданы ключи Supabase в Render Environment");
 }
 
@@ -33,7 +35,7 @@ const supabase = createClient(
 const SEASON = 1;
 const MATCH_COUNT = 5;
 const MATCH_SECONDS = 30;
-const MAX_CLICKS_PER_SECOND = 15;
+const MAX_CLICKS_PER_SECOND = 8;
 
 const ranks = [
   ["Дерево", 500],
@@ -100,6 +102,65 @@ async function getPlayer(id, nickname) {
   return created.data;
 }
 
+// АНТИЧИТ: ПРОВЕРКА ПОВТОРНЫХ ПРЕВЫШЕНИЙ
+const violationWindows = new Map();
+
+async function registerRateViolation(id) {
+  const now = Date.now();
+
+  let entry = violationWindows.get(id);
+
+  if (!entry || now - entry.startedAt > 10000) {
+    entry = {
+      count: 0,
+      startedAt: now,
+      lastPenaltyAt: 0
+    };
+  }
+
+  entry.count++;
+
+  // Три превышения за 10 секунд подтверждают нарушение.
+  if (entry.count < 3) {
+    violationWindows.set(id, entry);
+
+    return {
+      confirmed: false,
+      attempts: entry.count
+    };
+  }
+
+  // Не начисляем повторное нарушение чаще одного раза в 10 минут.
+  if (now - entry.lastPenaltyAt < 600000) {
+    violationWindows.set(id, entry);
+
+    return {
+      confirmed: false,
+      cooldown: true
+    };
+  }
+
+  entry.count = 0;
+  entry.startedAt = now;
+  entry.lastPenaltyAt = now;
+  violationWindows.set(id, entry);
+
+  // Записываем нарушение в Supabase.
+  const { data, error } = await supabase.rpc(
+    "record_anticheat_violation",
+    {
+      p_player_id: id
+    }
+  );
+
+  if (error) throw error;
+
+  return {
+    confirmed: true,
+    result: data
+  };
+}
+
 app.get("/api/status", (req, res) => {
   res.json({
     online: true,
@@ -112,7 +173,9 @@ app.get("/api/status", (req, res) => {
 app.get("/api/players", async (req, res) => {
   const { data, error } = await supabase
     .from("players")
-    .select("id,nickname,clicks,rank,season_clicks,season_rank,calibration_completed,season_number")
+    .select(
+      "id,nickname,clicks,rank,season_clicks,season_rank,calibration_completed,season_number"
+    )
     .order("season_clicks", { ascending: false })
     .limit(100);
 
@@ -127,7 +190,9 @@ app.get("/api/players", async (req, res) => {
 app.get("/api/players/:id", async (req, res) => {
   const { data, error } = await supabase
     .from("players")
-    .select("id,nickname,clicks,rank,season_clicks,season_rank,calibration_completed,season_number")
+    .select(
+      "id,nickname,clicks,rank,season_clicks,season_rank,calibration_completed,season_number"
+    )
     .eq("id", req.params.id)
     .maybeSingle();
 
@@ -181,6 +246,7 @@ app.post("/api/click", async (req, res) => {
     }
 
     const now = Date.now();
+
     let bucket = clickBuckets.get(id) || {
       tokens: 30,
       time: now
@@ -189,15 +255,31 @@ app.post("/api/click", async (req, res) => {
     bucket.tokens = Math.min(
       30,
       bucket.tokens +
-      (now - bucket.time) * 0.015
+        (now - bucket.time) *
+        (MAX_CLICKS_PER_SECOND / 1000)
     );
 
     bucket.time = now;
 
     if (bucket.tokens < delta) {
       clickBuckets.set(id, bucket);
+
+      const violation = await registerRateViolation(id);
+
+      if (violation.confirmed) {
+        const updatedPlayer = await getPlayer(id);
+
+        return res.status(429).json({
+          error: "Подтверждённое нарушение скорости кликов",
+          anticheat: violation.result,
+          player: updatedPlayer
+        });
+      }
+
       return res.status(429).json({
-        error: "Слишком быстрые клики"
+        error: "Слишком быстрые клики",
+        warning: true,
+        attempts: violation.attempts || 0
       });
     }
 
@@ -383,8 +465,22 @@ app.post("/api/calibration/report", async (req, res) => {
     const next = Number(match.clicks || 0) + amount;
 
     if (next > allowed) {
+      const violation = await registerRateViolation(id);
+
+      if (violation.confirmed) {
+        const updatedPlayer = await getPlayer(id);
+
+        return res.status(429).json({
+          error: "Подтверждённое нарушение скорости кликов",
+          anticheat: violation.result,
+          player: updatedPlayer
+        });
+      }
+
       return res.status(429).json({
         error: "Слишком быстрая активность",
+        warning: true,
+        attempts: violation.attempts || 0,
         clicks: Number(match.clicks || 0)
       });
     }
@@ -501,7 +597,9 @@ app.post("/api/calibration/finish", async (req, res) => {
       })
       .eq("id", id)
       .eq("calibration_completed", false)
-      .select("id,nickname,clicks,rank,season_clicks,season_rank,calibration_completed,season_number")
+      .select(
+        "id,nickname,clicks,rank,season_clicks,season_rank,calibration_completed,season_number"
+      )
       .maybeSingle();
 
     if (saveError) throw saveError;
