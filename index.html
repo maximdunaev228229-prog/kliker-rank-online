@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КЛИКЕР РАНК</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:white;font-family:Arial,sans-serif}
+header{background:#101b30;border-bottom:3px solid #21d879;padding:16px;display:flex;align-items:center;gap:15px}
+header h2{margin:0;color:#35e88a;font-size:21px}
+.menuBtn{font-size:27px;background:none;border:0;color:white;cursor:pointer}
+nav{display:none;background:#101b30;padding:12px;border-bottom:2px solid #1689df}
+nav button{display:block;width:100%;margin:5px 0;padding:12px;background:#172944;color:white;border:1px solid #2587d5;border-radius:8px;text-align:left;font-size:16px}
+main{max-width:650px;margin:auto;padding:15px}
+.page{display:none}
+.page.active{display:block}
+.panel{background:#111e34;border:2px solid #167fd0;border-radius:13px;padding:16px;margin:13px 0}
+.count{font-size:40px;font-weight:bold;color:#35ed8c;text-align:center;margin:15px}
+.rank{text-align:center;color:#ff9d37;font-size:25px;font-weight:bold}
+.progress{height:13px;background:#263650;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,#168cff,#29e889)}
+.clickArea{text-align:center;padding:20px}
+#clickButton{width:190px;height:190px;border-radius:50%;border:9px solid #35e889;background:linear-gradient(145deg,#1475c9,#102b56);color:white;font-size:27px;font-weight:bold;cursor:pointer;box-shadow:0 0 25px #1267a8;touch-action:manipulation}
+#clickButton.zombie{background:radial-gradient(circle,#557d35,#172817);border-color:#a3ed48;box-shadow:0 0 28px #74bd36}
+button{cursor:pointer}
+.action{background:#087bd0;color:white;border:0;border-radius:8px;padding:11px 15px;margin:5px;font-size:15px}
+.green{background:#129653}
+.orange{background:#b96b16}
+input,select{width:100%;padding:12px;margin:7px 0;background:#081426;border:1px solid #287bbd;color:white;border-radius:7px;font-size:16px}
+.item{padding:12px;background:#172944;border-radius:8px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.small{color:#a9bad0;font-size:13px}
+.rankList{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rankItem{background:#172944;padding:9px;border-radius:7px;font-size:14px}
+.notice{display:none;position:fixed;top:25%;left:5%;width:90%;max-width:450px;background:#142b43;border:3px solid #39e88b;border-radius:15px;padding:25px;text-align:center;z-index:10;box-shadow:0 0 50px #000}
+.notice h2{color:#35ed8c}
+.notice button{margin-top:12px}
+</style>
+</head>
+<body>
+
+<header>
+<button class="menuBtn" onclick="toggleMenu()">☰</button>
+<h2>КЛИКЕР РАНК</h2>
+</header>
+
+<nav id="nav">
+<button onclick="showPage('home')">🏠 Главная</button>
+<button onclick="showPage('promo')">🎁 Промокоды</button>
+<button onclick="showPage('leader')">🥇 Лидер кликов</button>
+<button onclick="showPage('shop')">🛒 Магазин</button>
+<button onclick="showPage('inventory')">🎒 Инвентарь</button>
+<button onclick="showPage('profile')">👤 Профиль</button>
+<button onclick="showPage('tournaments')">🏆 Турниры</button>
+</nav>
+
+<main>
+<section id="home" class="page active">
+<div class="panel">
+<div class="small">ТВОИ КЛИКИ</div>
+<div class="count" id="clicks">0</div>
+<div class="rank" id="rank">Дерево</div>
+<div class="progress"><div id="progress"></div></div>
+<div class="small" id="nextRank"></div>
+</div>
+
+<div class="clickArea">
+<button id="clickButton" onclick="addClick()">КЛИК!</button>
+<p id="skinName" class="small">Скин: Обычный</p>
+</div>
+
+<div class="panel">
+<h3>📊 Все ранги</h3>
+<div class="rankList" id="rankList"></div>
+</div>
+</section>
+
+<section id="promo" class="page">
+<div class="panel">
+<h2>🎁 Промокоды</h2>
+<p>Введи код и получи 1000 кликов.</p>
+<input id="promoInput" placeholder="Введи промокод">
+<button class="action green" onclick="usePromo()">Активировать</button>
+<p id="promoMessage"></p>
+<p class="small">Код RANKS89 действует 3 дня после первого запуска игры. Использовать можно один раз.</p>
+<p id="promoTimer" class="small"></p>
+</div>
+</section>
+
+<section id="leader" class="page">
+<div class="panel">
+<h2>🥇 Лидер кликов</h2>
+<p class="small">Локальный рейтинг игроков на этом устройстве.</p>
+<div id="leaderList"></div>
+</div>
+</section>
+
+<section id="shop" class="page">
+<div class="panel">
+<h2>🛒 Магазин</h2>
+<p>Твои клики: <b id="shopClicks">0</b></p>
+<div class="item">
+<div><b>📦 Кейс KLIKER</b><div class="small">Выпадает Огонь или Вода</div></div>
+<button class="action orange" onclick="openCase()">Открыть · 10 000</button>
+</div>
+<div class="item">
+<div><b>🧟 Зомби-кнопка</b><div class="small">Особый скин за 50 000 кликов</div></div>
+<button class="action green" id="zombieBuy" onclick="buyZombie()">Получить</button>
+</div>
+</div>
+</section>
+
+<section id="inventory" class="page">
+<div class="panel">
+<h2>🎒 Инвентарь</h2>
+<div id="inventoryList"></div>
+<h3>🎨 Скины кнопки</h3>
+<div id="skinList"></div>
+</div>
+</section>
+
+<section id="profile" class="page">
+<div class="panel">
+<h2>👤 Профиль игрока</h2>
+<label>Никнейм</label>
+<input id="nickname" maxlength="18" placeholder="Твой ник">
+<button class="action green" onclick="saveProfile()">Сохранить ник</button>
+<div class="item"><span>Клики</span><b id="profileClicks">0</b></div>
+<div class="item"><span>Ранг</span><b id="profileRank">Дерево</b></div>
+<div class="item"><span>Победы в турнирах</span><b id="profileWins">0</b></div>
+<div class="item"><span>Предметы</span><b id="profileItems">0</b></div>
+</div>
+</section>
+
+<section id="tournaments" class="page">
+<div class="panel">
+<h2>🏆 Турниры игроков</h2>
+<p class="small">Создавай турнир и добавляй участников. Это локальный режим на одном устройстве, не онлайн-сервер.</p>
+<input id="tName" maxlength="30" placeholder="Название турнира">
+<input id="tPlayers" type="number" min="2" max="16" value="4" placeholder="Количество участников">
+<button class="action green" onclick="createTournament()">Создать турнир</button>
+<div id="tournamentList"></div>
+</div>
+</section>
+</main>
+
+<div class="notice" id="notice">
+<h2 id="noticeTitle">🎉 Поздравляем!</h2>
+<p id="noticeText"></p>
+<button class="action green" onclick="closeNotice()">Продолжить</button>
+</div>
+
+<script>
+const ranks=[
+["Дерево",500],["Бронза",675],["Серебро",750],
+["Железо",1000],["Орёл",1500],["Феникс",2000],
+["Чемпион",2500],["Мастер",3000],["Безумный",5000],
+["Легенда",10000],["Мифический",15000],
+["Бессмертный",20000],["Титан",30000],
+["Бог кликов",40000],["Повелитель",50000]
+];
+
+let clicks=Number(localStorage.getItem("clicks"))||0;
+let inventory=JSON.parse(localStorage.getItem("inventory")||"[]");
+let skins=JSON.parse(localStorage.getItem("skins")||'["Обычный"]');
+let equipped=localStorage.getItem("equipped")||"";
+let playerName=localStorage.getItem("playerName")||"Игрок";
+let wins=Number(localStorage.getItem("wins"))||0;
+let tournaments=JSON.parse(localStorage.getItem("tournaments")||"[]");
+let players=JSON.parse(localStorage.getItem("players")||"[]");
+let previousRank=localStorage.getItem("previousRank")||"";
+
+let deadline=Number(localStorage.getItem("promoDeadline"));
+if(!deadline){
+ deadline=Date.now()+3*24*60*60*1000;
+ localStorage.setItem("promoDeadline",deadline);
+}
+
+function save(){
+ localStorage.setItem("clicks",clicks);
+ localStorage.setItem("inventory",JSON.stringify(inventory));
+ localStorage.setItem("skins",JSON.stringify(skins));
+ localStorage.setItem("equipped",equipped);
+ localStorage.setItem("wins",wins);
+}
+
+function currentRank(){
+ let result=ranks[0][0];
+ for(let r of ranks)if(clicks>=r[1])result=r[0];
+ return result;
+}
+
+function addClick(){
+ clicks++;
+ save();
+ checkRank();
+ update();
+ let b=document.getElementById("clickButton");
+ b.style.transform="scale(.94)";
+ setTimeout(()=>b.style.transform="scale(1)",80);
+}
+
+function checkRank(){
+ let rank=currentRank();
+ if(rank!==previousRank){
+  if(previousRank!==""){
+   document.getElementById("noticeTitle").textContent="🎉 ПОЗДРАВЛЯЕМ!";
+   document.getElementById("noticeText").textContent="Ты получил новый ранг: "+rank+"!";
+   document.getElementById("notice").style.display="block";
+  }
+  previousRank=rank;
+  localStorage.setItem("previousRank",rank);
+ }
+}
+
+function closeNotice(){
+ document.getElementById("notice").style.display="none";
+}
+
+function update(){
+ let rank=currentRank();
+ let index=ranks.findIndex(r=>r[0]===rank);
+ let next=ranks[index+1];
+ document.getElementById("clicks").textContent=clicks.toLocaleString("ru-RU");
+ document.getElementById("rank").textContent=rank;
+ document.getElementById("progress").style.width=next?
+ Math.min(100,clicks/next[1]*100)+"%":"100%";
+ document.getElementById("nextRank").textContent=next?
+ "До ранга "+next[0]+": "+Math.max(0,next[1]-clicks)+" кликов":"Максимальный ранг достигнут!";
+ document.getElementById("shopClicks").textContent=clicks.toLocaleString("ru-RU");
+ document.getElementById("profileClicks").textContent=clicks.toLocaleString("ru-RU");
+ document.getElementById("profileRank").textContent=rank;
+ document.getElementById("profileWins").textContent=wins;
+ document.getElementById("profileItems").textContent=inventory.length;
+ document.getElementById("nickname").value=playerName;
+ document.getElementById("skinName").textContent="Скин: "+(equipped||"Обычный");
+ document.getElementById("clickButton").className=equipped==="Зомби"?"zombie":"";
+ document.getElementById("zombieBuy").textContent=skins.includes("Зомби")?"Получен":"Получить · 50 000";
+ renderRanks();
+ renderInventory();
+ renderLeader();
+ renderTournaments();
+}
+
+function renderRanks(){
+ document.getElementById("rankList").innerHTML=ranks.map(r=>
+ `<div class="rankItem">${r[0]}<br><span class="small">${r[1].toLocaleString("ru-RU")} кликов</span></div>`
+ ).join("");
+}
+
+function toggleMenu(){
+ let n=document.getElementById("nav");
+ n.style.display=n.style.display==="block"?"none":"block";
+}
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.getElementById("nav").style.display="none";
+ update();
+}
+
+function usePromo(){
+ let code=document.getElementById("promoInput").value.trim().toUpperCase();
+ let msg=document.getElementById("promoMessage");
+ if(Date.now()>deadline){msg.textContent="⛔ Срок действия промокода закончился.";return;}
+ if(code!=="RANKS89"){msg.textContent="❌ Неверный промокод.";return;}
+ if(localStorage.getItem("RANKS89_used")){msg.textContent="❌ Ты уже использовал этот код.";return;}
+ clicks+=1000;
+ localStorage.setItem("RANKS89_used","yes");
+ msg.textContent="🎉 Получено +1000 кликов!";
+ save();checkRank();update();
+}
+
+function timerUpdate(){
+ let left=deadline-Date.now();
+ let el=document.getElementById("promoTimer");
+ if(left<=0){el.textContent="Промокод закончился.";return;}
+ let d=Math.floor(left/86400000);
+ let h=Math.floor(left%86400000/3600000);
+ let m=Math.floor(left%3600000/60000);
+ let s=Math.floor(left%60000/1000);
+ el.textContent=`Осталось: ${d}д ${h}ч ${m}м ${s}с`;
+}
+
+function openCase(){
+ if(clicks<10000){alert("Не хватает кликов! Нужно 10 000.");return;}
+ clicks-=10000;
+ let item=Math.random()<.5?"Огонь":"Вода";
+ inventory.push(item);
+ save();update();
+ alert("🎉 Выпал предмет: "+(item==="Огонь"?"🔥 ":"💧 ")+item+"! Ищи его в инвентаре.");
+}
+
+function buyZombie(){
+ if(skins.includes("Зомби")){alert("Этот скин уже получен!");return;}
+ if(clicks<50000){alert("Нужно 50 000 кликов!");return;}
+ clicks-=50000;
+ skins.push("Зомби");
+ save();update();
+ alert("🧟 Зомби-кнопка получена! Теперь её можно надеть в инвентаре.");
+}
+
+function renderInventory(){
+ let el=document.getElementById("inventoryList");
+ el.innerHTML="";
+ if(!inventory.length)el.innerHTML='<p class="small">Пока нет предметов. Открой кейс KLIKER!</p>';
+ ["Огонь","Вода"].forEach(item=>{
+  let count=inventory.filter(x=>x===item).length;
+  if(count){
+   let div=document.createElement("div");
+   div.className="item";
+   let name=document.createElement("b");
+   name.textContent=(item==="Огонь"?"🔥 ":"💧 ")+item+" × "+count;
+   let btn=document.createElement("button");
+   btn.className="action";
+   btn.textContent=equipped===item?"Снять":"Надеть";
+   btn.onclick=()=>{equipped=equipped===item?"":item;save();update();};
+   div.append(name,btn);el.append(div);
+  }
+ });
+ let skinsEl=document.getElementById("skinList");
+ skinsEl.innerHTML="";
+ skins.forEach(skin=>{
+  let div=document.createElement("div");
+  div.className="item";
+  let name=document.createElement("b");
+  name.textContent=skin==="Зомби"?"🧟 Зомби":"🔵 Обычный";
+  let btn=document.createElement("button");
+  btn.className="action";
+  btn.textContent=equipped===skin?"Снят":"Надеть";
+  btn.onclick=()=>{equipped=equipped===skin?"":skin;save();update();};
+  div.append(name,btn);skinsEl.append(div);
+ });
+}
+
+function saveProfile(){
+ let name=document.getElementById("nickname").value.trim();
+ if(!name){alert("Введи никнейм!");return;}
+ playerName=name.slice(0,18);
+ localStorage.setItem("playerName",playerName);
+ alert("Профиль сохранён!");
+ update();
+}
+
+function saveLocalPlayer(){
+ let found=players.find(p=>p.name===playerName);
+ if(found)found.clicks=clicks;
+ else players.push({name:playerName,clicks:clicks});
+ players.sort((a,b)=>b.clicks-a.clicks);
+ players=players.slice(0,10);
+ localStorage.setItem("players",JSON.stringify(players));
+}
+
+function renderLeader(){
+ saveLocalPlayer();
+ document.getElementById("leaderList").innerHTML=players.length?
+ players.map((p,i)=>`<div class="item"><b>${i+1}. ${escapeHTML(p.name)}</b><span>${p.clicks.toLocaleString("ru-RU")} кликов</span></div>`).join(""):
+ "Пока нет игроков.";
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function createTournament(){
+ let name=document.getElementById("tName").value.trim();
+ let count=Number(document.getElementById("tPlayers").value);
+ if(!name){alert("Напиши название турнира.");return;}
+ if(count<2||count>16){alert("Выбери от 2 до 16 участников.");return;}
+ tournaments.push({
+  id:Date.now(),name:name,limit:count,
+  participants:[playerName],finished:false,winner:""
+ });
+ localStorage.setItem("tournaments",JSON.stringify(tournaments));
+ document.getElementById("tName").value="";
+ renderTournaments();
+}
+
+function joinTournament(id){
+ let t=tournaments.find(x=>x.id===id);
+ if(!t||t.finished)return;
+ if(t.participants.includes(playerName)){alert("Ты уже участвуешь!");return;}
+ if(t.participants.length>=t.limit){alert("Мест больше нет!");return;}
+ t.participants.push(playerName);
+ localStorage.setItem("tournaments",JSON.stringify(tournaments));
+ renderTournaments();
+}
+
+function finishTournament(id){
+ let t=tournaments.find(x=>x.id===id);
+ if(!t||t.finished)return;
+ if(t.participants.length<2){alert("Нужно минимум 2 участника.");return;}
+ t.winner=t.participants[Math.floor(Math.random()*t.participants.length)];
+ t.finished=true;
+ if(t.winner===playerName){
+  wins++;
+  localStorage.setItem("wins",wins);
+ }
+ localStorage.setItem("tournaments",JSON.stringify(tournaments));
+ save();update();
+ alert("🏆 Победитель: "+t.winner);
+}
+
+function renderTournaments(){
+ let el=document.getElementById("tournamentList");
+ el.innerHTML="";
+ if(!tournaments.length){el.innerHTML='<p class="small">Пока турниров нет. Создай первый!</p>';return;}
+ tournaments.slice().reverse().forEach(t=>{
+  let div=document.createElement("div");
+  div.className="panel";
+  let title=document.createElement("h3");
+  title.textContent="🏆 "+t.name;
+  let info=document.createElement("p");
+  info.textContent="Участники: "+t.participants.length+"/"+t.limit;
+  let members=document.createElement("p");
+  members.className="small";
+  members.textContent=t.participants.join(", ");
+  div.append(title,info,members);
+  if(t.finished){
+   let result=document.createElement("p");
+   result.textContent="🥇 Победитель: "+t.winner;
+   div.append(result);
+  }else{
+   let join=document.createElement("button");
+   join.className="action";
+   join.textContent="Вступить";
+   join.onclick=()=>joinTournament(t.id);
+   div.append(join);
+   let finish=document.createElement("button");
+   finish.className="action green";
+   finish.textContent="Завершить и определить победителя";
+   finish.onclick=()=>finishTournament(t.id);
+   div.append(finish);
+  }
+  el.append(div);
+ });
+}
+
+setInterval(timerUpdate,1000);
+checkRank();
+update();
+timerUpdate();
+</script>
+</body>
+</html>
