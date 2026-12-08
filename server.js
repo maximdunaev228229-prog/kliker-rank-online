@@ -667,6 +667,74 @@ app.post("/api/calibration/finish", async (req, res) => {
 });
 
 // WEBSOCKET
+// СОСТОЯНИЕ ОГНЕННОГО КОЗЛА
+app.get("/api/fire-goat/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    if (!validId(id)) {
+      return res.status(400).json({ error: "Неверный ID" });
+    }
+
+    await getPlayer(id);
+
+    const { data, error } = await supabase
+      .from("fire_goat_progress")
+      .select("hp,total_hits,completed_at,reward_claimed")
+      .eq("player_id", id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    res.json(data || {
+      hp: 100000,
+      total_hits: 0,
+      completed_at: null,
+      reward_claimed: false
+    });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// УДАР ПО ОГНЕННОМУ КОЗЛУ
+app.post("/api/fire-goat/hit", async (req, res) => {
+  try {
+    const { id, hits } = req.body || {};
+
+    if (!validId(id) || hits !== 1) {
+      return res.status(400).json({
+        error: "Некорректный удар"
+      });
+    }
+
+    await getPlayer(id);
+
+    const { data, error } = await supabase.rpc(
+      "damage_fire_goat",
+      {
+        p_player_id: id,
+        p_hits: 1
+      }
+    );
+
+    if (error) throw error;
+
+    const row = Array.isArray(data) ? data[0] : data;
+
+    if (!row) {
+      throw new Error("Не удалось получить состояние босса");
+    }
+
+    res.json({
+      hp: row.hp,
+      total_hits: row.total_hits,
+      completed: Boolean(row.completed_at)
+    });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
 
 // ОГНЕННАЯ ДОЛИНА: состояние Золотого козла
 app.get("/api/fire-goat/:id", async (req, res) => {
